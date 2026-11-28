@@ -48,7 +48,7 @@ export default async function AdminNewsPage({
       `select=id,titulo,slug,status,categoria_id,departamento_id,resumo,conteudo,capa_url,destaque_home,publicado_em,created_at${filterQuery}&order=created_at.desc&limit=${pageSize}&offset=${offset}`,
     ),
     countSupabaseRows("cms_posts", `select=id${filterQuery}`),
-    selectSupabaseRows<MediaPickerAsset>("cms_media_assets", "select=id,titulo,arquivo_url,tipo,pasta&order=created_at.desc&limit=50"),
+    selectSupabaseRows<MediaPickerAsset>("cms_media_assets", "select=id,titulo,arquivo_url,tipo,pasta&order=created_at.desc&limit=150"),
     selectSupabaseRows<CmsCategory>("cms_categorias", "select=id,nome&order=nome.asc"),
     selectSupabaseRows<CmsDepartmentOption>("cms_departamentos", "select=id,nome&ativo=eq.true&order=ordem.asc,nome.asc"),
     params?.edit

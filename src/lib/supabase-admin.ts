@@ -503,7 +503,7 @@ async function ensurePublicStorageBucket(bucket: string) {
       id: bucket,
       name: bucket,
       public: true,
-      file_size_limit: 10485760,
+      file_size_limit: 26214400,
       allowed_mime_types: publicStorageAllowedMimeTypes,
     }),
   });
@@ -630,7 +630,7 @@ async function syncPublicStorageBucket(bucket: string) {
       id: bucket,
       name: bucket,
       public: true,
-      file_size_limit: 10485760,
+      file_size_limit: 26214400,
       allowed_mime_types: publicStorageAllowedMimeTypes,
     }),
   }).catch(() => undefined);

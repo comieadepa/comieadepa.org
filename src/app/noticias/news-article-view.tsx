@@ -1,6 +1,8 @@
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { parsePdfSyntax, PdfDocumentCard } from "@/components/site/PdfDocumentCard";
+import { NewsArticleImage } from "@/components/site/NewsArticleImage";
 
 export type NewsArticleViewPost = {
   titulo: string;
@@ -180,17 +182,27 @@ function renderContent(content: string) {
       flushParagraph();
       flushList();
       blocks.push(
-        <figure key={`img-${blocks.length}`} className="my-6 overflow-hidden rounded-xl border border-[#0F3B63]/10 bg-[#F4F6F8]">
-          <div className="flex w-full items-center justify-center bg-[#F4F6F8]/60 p-2 sm:p-4">
-            <img
-              src={image[2]}
-              alt={image[1] || "Imagem da matéria"}
-              loading="lazy"
-              className="h-auto max-h-[85vh] w-auto max-w-full rounded-lg object-contain shadow-xs"
-            />
-          </div>
-          {image[1] ? <figcaption className="border-t border-[#0F3B63]/5 px-4 py-3 text-center text-sm italic text-[#6B7280]">{image[1]}</figcaption> : null}
-        </figure>,
+        <NewsArticleImage
+          key={`img-${blocks.length}`}
+          src={image[2]}
+          alt={image[1] || "Imagem da matéria"}
+          caption={image[1] || undefined}
+        />,
+      );
+      return;
+    }
+
+    const pdfDoc = parsePdfSyntax(trimmed);
+    if (pdfDoc) {
+      flushParagraph();
+      flushList();
+      blocks.push(
+        <PdfDocumentCard
+          key={`pdf-${blocks.length}`}
+          url={pdfDoc.url}
+          title={pdfDoc.title}
+          description={pdfDoc.description}
+        />,
       );
       return;
     }

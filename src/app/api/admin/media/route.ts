@@ -46,8 +46,8 @@ export async function POST(request: Request) {
   }
 
   const isSlideUpload = folder === "slides" || folder === "hero";
-  const maxSizeBytes = isSlideUpload ? 5 * 1024 * 1024 : 10 * 1024 * 1024;
-  const maxSizeLabel = isSlideUpload ? "5 MB" : "10 MB";
+  const maxSizeBytes = isSlideUpload ? 5 * 1024 * 1024 : 25 * 1024 * 1024;
+  const maxSizeLabel = isSlideUpload ? "5 MB" : "25 MB";
 
   for (const file of files) {
     // Validação estrita de tamanho no servidor
