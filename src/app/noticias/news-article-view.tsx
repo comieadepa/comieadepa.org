@@ -1,7 +1,8 @@
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { parsePdfSyntax, PdfDocumentCard } from "@/components/site/PdfDocumentCard";
+import { parsePdfSyntax } from "@/lib/pdf-syntax";
+import { PdfDocumentCard } from "@/components/site/PdfDocumentCard";
 import { NewsArticleImage } from "@/components/site/NewsArticleImage";
 
 export type NewsArticleViewPost = {

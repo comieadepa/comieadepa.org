@@ -2,12 +2,9 @@
 
 import { useState, useId } from "react";
 import { Download, ExternalLink, Eye, FileText, X } from "lucide-react";
+import { parsePdfSyntax, buildPdfSyntax, type PdfDoc } from "@/lib/pdf-syntax";
 
-export type PdfDoc = {
-  url: string;
-  title: string;
-  description?: string;
-};
+export { parsePdfSyntax, buildPdfSyntax, type PdfDoc };
 
 type PdfDocumentCardProps = {
   url: string;
@@ -15,24 +12,6 @@ type PdfDocumentCardProps = {
   description?: string;
   previewMode?: boolean;
 };
-
-export function parsePdfSyntax(text: string): PdfDoc | null {
-  const match = text.trim().match(/^\[pdf:\s*([^\]|]+)(?:\|([^\]]+))?\]\(([^)]+)\)$/i);
-  if (!match) return null;
-  const title = match[1].trim();
-  const description = match[2]?.trim() || "";
-  const url = match[3].trim();
-  if (!url || !title) return null;
-  return { title, description: description || undefined, url };
-}
-
-export function buildPdfSyntax(doc: PdfDoc): string {
-  // Escapa quebras de linha, pipes e colchetes no título e descrição para garantir sintaxe robusta
-  const cleanTitle = doc.title.replace(/[|[\]\r\n]/g, " ").trim();
-  const cleanDesc = doc.description ? doc.description.replace(/[|[\]\r\n]/g, " ").trim() : "";
-  const descPart = cleanDesc ? `|${cleanDesc}` : "";
-  return `[pdf: ${cleanTitle}${descPart}](${doc.url.trim()})`;
-}
 
 export function PdfDocumentCard({ url, title, description, previewMode = false }: PdfDocumentCardProps) {
   const [isViewerOpen, setIsViewerOpen] = useState(false);
