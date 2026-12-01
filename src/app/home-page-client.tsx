@@ -397,44 +397,68 @@ export function HomePageClient({ initialSlides, initialPosts = [] }: HomePageCli
         return;
       }
 
-      try {
-        const [videosResponse, postsResponse, categoriesResponse, departmentsResponse, settingsResponse] = await Promise.all([
-          fetchSupabasePublic<CmsVideo>(
-            "cms_videos",
-            "select=id,titulo,resumo,youtube_id,url,published_at,created_at,departamento_id,destaque,ordem,status&status=eq.publicado&order=destaque.desc,ordem.asc,published_at.desc,created_at.desc&limit=3",
-          ),
-          fetchSupabasePublic<CmsPost>(
-            "cms_posts",
-            "select=id,slug,titulo,resumo,categoria_id,departamento_id,capa_url,destaque_home,publicado_em,status,created_at&status=eq.publicado&order=destaque_home.desc,publicado_em.desc,created_at.desc&limit=4",
-          ),
-          fetchSupabasePublic<CmsLookup>("cms_categorias", "select=id,nome&order=nome.asc"),
-          fetchSupabasePublic<CmsDepartmentCard>("cms_departamentos", "select=id,slug,nome,titulo,resumo,logo_url&ativo=eq.true&order=ordem.asc,nome.asc"),
-          fetchSupabasePublic<CmsSetting>("cms_configuracoes", "select=chave,valor&publico=eq.true"),
-        ]);
+      const [videosResult, postsResult, categoriesResult, departmentsResult, settingsResult] = await Promise.allSettled([
+        fetchSupabasePublic<CmsVideo>(
+          "cms_videos",
+          "select=id,titulo,youtube_id,youtube_url,tipo,departamento_id,destaque_home,ordem,publicado_em,created_at&ativo=eq.true&order=destaque_home.desc,ordem.asc.nullslast,publicado_em.desc.nullslast,created_at.desc&limit=3",
+        ),
+        fetchSupabasePublic<CmsPost>(
+          "cms_posts",
+          "select=id,slug,titulo,resumo,categoria_id,departamento_id,capa_url,destaque_home,publicado_em,status,created_at&status=eq.publicado&order=destaque_home.desc,publicado_em.desc,created_at.desc&limit=4",
+        ),
+        fetchSupabasePublic<CmsLookup>("cms_categorias", "select=id,nome&order=nome.asc"),
+        fetchSupabasePublic<CmsDepartmentCard>("cms_departamentos", "select=id,slug,nome,titulo,resumo,logo_url&ativo=eq.true&order=ordem.asc,nome.asc"),
+        fetchSupabasePublic<CmsSetting>("cms_configuracoes", "select=chave,valor&publico=eq.true"),
+      ]);
 
-        const categoryMap = buildCmsLookupMap(categoriesResponse);
-        const departmentMap = buildCmsLookupMap(departmentsResponse);
-        const mappedVideos = videosResponse.map((video) => mapCmsVideoToPortalVideo(video, departmentMap)).filter(Boolean) as PortalVideo[];
-        const mappedNews = postsResponse.map((post) => mapCmsPostToPortalNews(post, categoryMap, departmentMap)).filter(Boolean) as PortalNews[];
-        const mappedDepartments = departmentsResponse.map(mapCmsDepartmentToPortalDepartment);
-        const mappedConfig = mapPublicSiteSettings(settingsResponse);
-        const mappedHomeContent = mapCmsSettingsToPortalHomeContent(settingsResponse);
+      if (!isMounted) {
+        return;
+      }
 
-        if (isMounted) {
-          setPortalConfig(mappedConfig);
-          setPortalHomeContent(mappedHomeContent);
-          setPortalNews(mappedNews);
-        }
+      if (videosResult.status === "rejected") {
+        console.warn("Não foi possível carregar cms_videos.", videosResult.reason);
+      }
+      if (postsResult.status === "rejected") {
+        console.warn("Não foi possível carregar cms_posts.", postsResult.reason);
+      }
+      if (categoriesResult.status === "rejected") {
+        console.warn("Não foi possível carregar cms_categorias.", categoriesResult.reason);
+      }
+      if (departmentsResult.status === "rejected") {
+        console.warn("Não foi possível carregar cms_departamentos.", departmentsResult.reason);
+      }
+      if (settingsResult.status === "rejected") {
+        console.warn("Não foi possível carregar cms_configuracoes.", settingsResult.reason);
+      }
 
-        if (isMounted && mappedVideos.length > 0) {
+      const categoriesResponse = categoriesResult.status === "fulfilled" ? categoriesResult.value : [];
+      const departmentsResponse = departmentsResult.status === "fulfilled" ? departmentsResult.value : [];
+
+      const categoryMap = buildCmsLookupMap(categoriesResponse);
+      const departmentMap = buildCmsLookupMap(departmentsResponse);
+
+      if (settingsResult.status === "fulfilled") {
+        setPortalConfig(mapPublicSiteSettings(settingsResult.value));
+        setPortalHomeContent(mapCmsSettingsToPortalHomeContent(settingsResult.value));
+      }
+
+      if (postsResult.status === "fulfilled") {
+        const mappedNews = postsResult.value.map((post) => mapCmsPostToPortalNews(post, categoryMap, departmentMap)).filter(Boolean) as PortalNews[];
+        setPortalNews(mappedNews);
+      }
+
+      if (videosResult.status === "fulfilled") {
+        const mappedVideos = videosResult.value.map((video) => mapCmsVideoToPortalVideo(video, departmentMap)).filter(Boolean) as PortalVideo[];
+        if (mappedVideos.length > 0) {
           setPortalVideos(mappedVideos);
         }
+      }
 
-        if (isMounted && mappedDepartments.length > 0) {
+      if (departmentsResult.status === "fulfilled") {
+        const mappedDepartments = departmentsResponse.map(mapCmsDepartmentToPortalDepartment);
+        if (mappedDepartments.length > 0) {
           setPortalDepartments(mappedDepartments);
         }
-      } catch (error) {
-        console.warn("Não foi possível carregar conteúdo do CMS.", error);
       }
     }
 
